@@ -58,8 +58,14 @@ export function press(
   return event;
 }
 
-/** Dispatches a click that bubbles and is cancelable, like a real pointer click. */
+/**
+ * Clicks an element the way a user does. Uses `HTMLElement.click()` rather
+ * than dispatching a raw MouseEvent, because a raw dispatch bypasses the
+ * disabled-form-control check and would let a test "click" a control a real
+ * user cannot activate.
+ */
 export function click(target: EventTarget): void {
+  if (target instanceof HTMLElement) { target.click(); return; }
   target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 }
 

@@ -204,6 +204,16 @@ export class MatiqDatePicker extends HTMLElement {
       this.disabledConfig = { ...(this.disabledConfig ?? {}), [name]: newV ?? undefined };
       this.renderPanel();
     }
+    // `range` switches the panel between one and two months and toggles the
+    // presets column, so it has to re-render like any other view-affecting
+    // attribute. Framework wrappers set attributes in a post-mount effect,
+    // which means without this a `range` prop passed at first render never
+    // reaches the rendered panel.
+    if (name === 'range') {
+      this.syncViewToSelection();
+      this.renderPanel();
+      this.updateInputFromSelection();
+    }
   }
 
   // ---------- public property API ----------
@@ -529,18 +539,34 @@ export class MatiqDatePicker extends HTMLElement {
   private onInputChange(): void {
     if (this.isRange) return; // range value is chosen from the panel only
     const raw = this.input.value.trim();
-    const m = raw.match(/^(\d{3,4})[/-](\d{1,2})[/-](\d{1,2})$/);
-    if (!m) return;
-    const y = Number(m[1]); const mo = Number(m[2]); const da = Number(m[3]);
-    let iso: ISODate;
-    if (this.calendar === 'jalali') {
-      const g = toGregorian(y, mo, da);
-      iso = toISO(g.gy, g.gm, g.gd);
-    } else {
-      iso = toISO(y, mo, da);
+    const iso = this.parseInput(raw);
+    // Anything that is not a real, selectable date is rejected outright and
+    // the field is restored to the current selection. Without the calendar
+    // bounds check below, a typed "2026-13-45" was formatted straight into
+    // `value` and emitted on `change`, handing consumers a string that is
+    // not a date at all.
+    if (!iso || isDateDisabled(iso, this.disabledConfig)) {
+      this.updateInputFromSelection();
+      return;
     }
-    if (isDateDisabled(iso, this.disabledConfig)) return;
     this.select(iso);
+  }
+
+  /** Parses typed input in the displayed calendar, returning a Gregorian ISO
+   * date, or null if the text is not a real date in that calendar. */
+  private parseInput(raw: string): ISODate | null {
+    const m = raw.match(/^(\d{3,4})[/-](\d{1,2})[/-](\d{1,2})$/);
+    if (!m) return null;
+    const y = Number(m[1]); const mo = Number(m[2]); const da = Number(m[3]);
+    if (mo < 1 || mo > 12 || da < 1) return null;
+    if (this.calendar === 'jalali') {
+      if (da > jalaliMonthLength(y, mo)) return null;
+      const g = toGregorian(y, mo, da);
+      return toISO(g.gy, g.gm, g.gd);
+    }
+    // Day 0 of the following month is the last day of month `mo`.
+    if (da > new Date(y, mo, 0).getDate()) return null;
+    return toISO(y, mo, da);
   }
 
   private onInputKeydown(e: KeyboardEvent): void {
@@ -559,29 +585,67 @@ export class MatiqDatePicker extends HTMLElement {
   private onGridKeydown = (e: KeyboardEvent): void => {
     const active = this.root.activeElement as HTMLButtonElement | null;
     if (!active || !active.classList.contains('day')) return;
-    const buttons = [...this.panel.querySelectorAll<HTMLButtonElement>('.day:not(:disabled)')];
-    const pos = buttons.indexOf(active);
-    if (pos === -1) return;
     // ArrowRight/ArrowLeft should move to the visually-rightward/leftward
     // cell, which flips depending on the page's actual text direction —
     // read it from the resolved style rather than assuming either default.
     const rtl = getComputedStyle(this).direction === 'rtl';
 
-    const move = (newPos: number) => {
-      if (newPos < 0 || newPos >= buttons.length) return;
-      buttons.forEach((b) => { b.tabIndex = -1; });
-      const next = buttons[newPos]!;
-      next.tabIndex = 0;
-      next.focus();
+    // Vertical and Home/End movement is *grid geometry*, so it has to be
+    // computed over the rendered cells of the focused month — which include
+    // the leading blank placeholders before the 1st and any disabled days.
+    // Indexing a filtered "enabled days" list instead made `% 7` unrelated
+    // to the weekday column (Home landed mid-week) and `± 7` skip more than
+    // a week whenever a disabled day fell in between.
+    const grid = active.closest('.days');
+    const cells = grid ? ([...grid.children] as HTMLElement[]) : [];
+    const idx = cells.indexOf(active);
+    if (idx === -1) return;
+    const rowStart = idx - (idx % 7);
+
+    const focusCell = (cell: HTMLButtonElement) => {
+      this.panel.querySelectorAll<HTMLButtonElement>('.day').forEach((b) => { b.tabIndex = -1; });
+      cell.tabIndex = 0;
+      cell.focus();
+    };
+
+    const enabledDayAt = (i: number): HTMLButtonElement | null => {
+      const cell = cells[i];
+      if (!cell || !cell.classList.contains('day')) return null;
+      const btn = cell as HTMLButtonElement;
+      return btn.disabled ? null : btn;
+    };
+
+    /** Exact geometric move; stays put if the target cell is blank or disabled. */
+    const moveTo = (target: number) => {
+      const cell = enabledDayAt(target);
+      if (cell) focusCell(cell);
+    };
+
+    /** First/last selectable day of the focused week row. */
+    const moveWithinRow = (dir: 1 | -1) => {
+      const from = dir === 1 ? rowStart : rowStart + 6;
+      for (let i = from; i >= rowStart && i <= rowStart + 6; i += dir) {
+        const cell = enabledDayAt(i);
+        if (cell) { focusCell(cell); return; }
+      }
+    };
+
+    /** Steps to the next selectable day, crossing into the adjacent month in
+     * range mode, and skipping over disabled days rather than stopping. */
+    const step = (dir: 1 | -1) => {
+      const all = [...this.panel.querySelectorAll<HTMLButtonElement>('.day')];
+      for (let i = all.indexOf(active) + dir; i >= 0 && i < all.length; i += dir) {
+        if (!all[i]!.disabled) { focusCell(all[i]!); return; }
+      }
     };
 
     switch (e.key) {
-      case 'ArrowRight': e.preventDefault(); move(rtl ? pos - 1 : pos + 1); break;
-      case 'ArrowLeft': e.preventDefault(); move(rtl ? pos + 1 : pos - 1); break;
-      case 'ArrowDown': e.preventDefault(); move(pos + 7); break;
-      case 'ArrowUp': e.preventDefault(); move(pos - 7); break;
-      case 'Home': e.preventDefault(); move(pos - (pos % 7)); break;
-      case 'End': e.preventDefault(); move(pos - (pos % 7) + 6); break;
+      case 'ArrowRight': e.preventDefault(); step(rtl ? -1 : 1); break;
+      case 'ArrowLeft': e.preventDefault(); step(rtl ? 1 : -1); break;
+      case 'ArrowDown': e.preventDefault(); moveTo(idx + 7); break;
+      case 'ArrowUp': e.preventDefault(); moveTo(idx - 7); break;
+      case 'Home': e.preventDefault(); moveWithinRow(1); break;
+      case 'End': e.preventDefault(); moveWithinRow(-1); break;
       case 'PageUp':
         e.preventDefault();
         if (e.shiftKey) this.shiftYear(-1); else this.shiftMonth(-1);
