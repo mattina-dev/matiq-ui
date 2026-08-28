@@ -36,12 +36,16 @@ export interface MediaMockHandle {
   setBuffered(end: number): void;
   /** Makes `play()` reject from this point on. */
   setFailPlayback(fail: boolean): void;
+  /** Every value the component assigned to `volume`, before clamping. */
+  volumeAttempts(): readonly number[];
 }
 
 interface MockState {
   duration: number;
   failPlayback: boolean;
   bufferedEnd: number;
+  /** Every value assigned to `volume`, before clamping. */
+  volumeAttempts: number[];
 }
 
 const states = new WeakMap<HTMLMediaElement, MockState>();
@@ -60,7 +64,7 @@ export function installMediaElement(): void {
   const stateOf = (el: HTMLMediaElement): MockState => {
     let s = states.get(el);
     if (!s) {
-      s = { duration: NaN, failPlayback: false, bufferedEnd: 0 };
+      s = { duration: NaN, failPlayback: false, bufferedEnd: 0, volumeAttempts: [] };
       states.set(el, s);
     }
     return s;
@@ -106,6 +110,12 @@ export function installMediaElement(): void {
     configurable: true,
     get(this: HTMLMediaElement) { return volumes.get(this) ?? 1; },
     set(this: HTMLMediaElement, value: number) {
+      // Every attempted write is recorded *before* clamping. A real element
+      // rejects an out-of-range volume, but it does so by throwing inside the
+      // DOM listener that set it, where jsdom swallows the exception — so the
+      // final value alone cannot reveal a component that forgot to clamp.
+      // Recording the attempt makes that observable; see the volume tests.
+      stateOf(this).volumeAttempts.push(value);
       volumes.set(this, Math.min(1, Math.max(0, value)));
       this.dispatchEvent(new Event('volumechange'));
     },
@@ -178,6 +188,7 @@ export function mockMedia(el: HTMLMediaElement, options: MediaMockOptions = {}):
     duration: options.duration ?? 120,
     failPlayback: options.failPlayback ?? false,
     bufferedEnd: 0,
+    volumeAttempts: [],
   };
   states.set(el, state);
 
@@ -202,6 +213,7 @@ export function mockMedia(el: HTMLMediaElement, options: MediaMockOptions = {}):
       el.dispatchEvent(new Event('progress'));
     },
     setFailPlayback(fail: boolean) { state.failPlayback = fail; },
+    volumeAttempts() { return state.volumeAttempts; },
   };
 }
 
@@ -213,4 +225,77 @@ export function mockTextTrack(video: HTMLVideoElement, mode: TextTrackMode = 'hi
     get: () => Object.assign([track], { length: 1 }),
   });
   return track as { mode: TextTrackMode };
+}
+
+// ------------------------------------------------------- fullscreen / PiP
+
+/**
+ * jsdom implements neither the Fullscreen API nor Picture-in-Picture. Both are
+ * user-agent state machines the player only *drives* — it does not implement
+ * them — so a minimal model of "who is currently fullscreen" is enough to
+ * assert that the player asks for the right transition.
+ */
+export interface FullscreenHandle {
+  /** The element currently presented fullscreen, or null. */
+  current(): Element | null;
+  restore(): void;
+}
+
+export function mockFullscreen(): FullscreenHandle {
+  let element: Element | null = null;
+
+  Object.defineProperty(document, 'fullscreenElement', {
+    configurable: true,
+    get: () => element,
+  });
+
+  Element.prototype.requestFullscreen = function requestFullscreen(this: Element) {
+    element = this;
+    document.dispatchEvent(new Event('fullscreenchange'));
+    return Promise.resolve();
+  };
+
+  document.exitFullscreen = function exitFullscreen() {
+    element = null;
+    document.dispatchEvent(new Event('fullscreenchange'));
+    return Promise.resolve();
+  };
+
+  return {
+    current: () => element,
+    restore: () => { element = null; },
+  };
+}
+
+export interface PictureInPictureHandle {
+  current(): Element | null;
+  restore(): void;
+}
+
+export function mockPictureInPicture(): PictureInPictureHandle {
+  let element: Element | null = null;
+
+  Object.defineProperty(document, 'pictureInPictureEnabled', {
+    configurable: true,
+    get: () => true,
+  });
+  Object.defineProperty(document, 'pictureInPictureElement', {
+    configurable: true,
+    get: () => element,
+  });
+
+  HTMLVideoElement.prototype.requestPictureInPicture = function requestPiP(this: HTMLVideoElement) {
+    element = this;
+    return Promise.resolve({} as PictureInPictureWindow);
+  };
+
+  document.exitPictureInPicture = function exitPiP() {
+    element = null;
+    return Promise.resolve();
+  };
+
+  return {
+    current: () => element,
+    restore: () => { element = null; },
+  };
 }
