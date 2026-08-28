@@ -1,0 +1,24 @@
+{
+  // Typechecks everything that is NOT part of a package build: the shared
+  // test helpers, the cross-framework suites, and every *.test.ts(x) file
+  // inside the packages. The per-package tsconfigs deliberately exclude
+  // tests so their `rootDir: src` stays honest for the build; this project
+  // has no rootDir, so tests may import the shared helpers under test/.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "declaration": false,
+    "declarationMap": false,
+    "paths": {
+      "@test/*": ["./test/*"]
+    }
+  },
+  "include": [
+    "test/**/*.ts",
+    "test/**/*.tsx",
+    "packages/*/src/**/*.test.ts",
+    "packages/*/src/**/*.test.tsx",
+    "vitest.config.ts"
+  ]
+}

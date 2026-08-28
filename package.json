@@ -31,15 +31,17 @@
   "scripts": {
     "build": "npm run build -ws",
     "dev:demo": "npx serve .",
-    "typecheck": "npm run typecheck -ws",
+    "typecheck": "tsc --noEmit && npm run typecheck -ws",
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke": "node scripts/smoke.mjs",
-    "verify": "npm run build && npm run typecheck && npm test"
+    "verify": "npm run build && npm run typecheck && npm test",
+    "test:coverage": "vitest run --coverage"
   },
   "author": "Matina Safaei",
   "devDependencies": {
     "@types/react-dom": "^18.3.7",
+    "@vitest/coverage-v8": "^2.1.9",
     "@vue/test-utils": "^2.4.6",
     "jsdom": "^25.0.1",
     "playwright": "^1.48.2",
