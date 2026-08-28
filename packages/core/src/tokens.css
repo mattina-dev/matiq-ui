@@ -1,0 +1,96 @@
+/**
+ * Matiq design tokens — the public theming API.
+ *
+ * Every `<matiq-*>` component reads its colors, spacing and motion from
+ * these `--matiq-*` custom properties (falling back to sane defaults when
+ * this file isn't loaded at all). Because CSS custom properties inherit
+ * through shadow DOM boundaries, overriding them here — or on any ancestor
+ * of a component in your page — re-themes every Matiq component at once.
+ *
+ * This file is optional. Link it once at the page level to theme globally,
+ * or skip it and every component still renders with its built-in defaults.
+ */
+
+:root {
+  /* --- color --- */
+  --matiq-bg: #ffffff;
+  --matiq-surface: #f4f5f2;
+  --matiq-ink: #16202b;
+  --matiq-ink-muted: #57626e;
+  --matiq-line: #d6dbda;
+  --matiq-accent: #2c5aa0;
+  --matiq-accent-ink: #ffffff;
+  --matiq-today-ring: #c2762b;
+  --matiq-danger: #b3261e;
+
+  /* --- categorical chart palette (8 hues, light & dark safe) --- */
+  --matiq-chart-1: #2c5aa0;
+  --matiq-chart-2: #3c8f7b;
+  --matiq-chart-3: #c2762b;
+  --matiq-chart-4: #8a5fc4;
+  --matiq-chart-5: #b84b5e;
+  --matiq-chart-6: #4c9bc9;
+  --matiq-chart-7: #7a8b45;
+  --matiq-chart-8: #c4577a;
+
+  /* --- shape --- */
+  --matiq-radius-sm: 6px;
+  --matiq-radius-md: 10px;
+  --matiq-radius-lg: 14px;
+
+  /* --- elevation --- */
+  --matiq-shadow-sm: 0 1px 2px rgba(20, 30, 40, 0.08);
+  --matiq-shadow-lg: 0 8px 28px rgba(20, 30, 40, 0.18);
+
+  /* --- focus --- */
+  --matiq-focus-ring: 0 0 0 3px color-mix(in srgb, var(--matiq-accent) 30%, transparent);
+  --matiq-focus-color: var(--matiq-accent);
+
+  /* --- motion (mirrors src/animation.ts DURATION/EASING — keep in sync) --- */
+  --matiq-duration-fast: 120ms;
+  --matiq-duration-base: 180ms;
+  --matiq-duration-slow: 250ms;
+  --matiq-easing-standard: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* --- layering --- */
+  --matiq-z-popover: 40;
+  --matiq-z-overlay: 100;
+
+  /* --- typography --- */
+  --matiq-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --matiq-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-matiq-theme='light']) {
+    --matiq-bg: #141c25;
+    --matiq-surface: #1a232d;
+    --matiq-ink: #e7ecf1;
+    --matiq-ink-muted: #8e9ba8;
+    --matiq-line: #28333e;
+    --matiq-accent: #6fa3e0;
+    --matiq-accent-ink: #0e151c;
+    --matiq-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --matiq-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root[data-matiq-theme='dark'] {
+  --matiq-bg: #141c25;
+  --matiq-surface: #1a232d;
+  --matiq-ink: #e7ecf1;
+  --matiq-ink-muted: #8e9ba8;
+  --matiq-line: #28333e;
+  --matiq-accent: #6fa3e0;
+  --matiq-accent-ink: #0e151c;
+  --matiq-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --matiq-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --matiq-duration-fast: 1ms;
+    --matiq-duration-base: 1ms;
+    --matiq-duration-slow: 1ms;
+  }
+}

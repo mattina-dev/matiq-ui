@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Matiq — Live Component Showcase</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%9E%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../../packages/core/src/tokens.css" />
+<style>
+  :root{
+    --bg:#F6F1E7; --surface:#FFFFFF; --surface-2:#EFE7D6; --ink:#241C15; --ink-muted:#6B5E4C;
+    --line:#DED2BA; --accent:#B87F1E; --accent-strong:#8F5F12; --velvet:#8B2635;
+    --shadow: 0 2px 10px rgba(40,30,15,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-matiq-theme='light']){
+      --bg:#14100D; --surface:#1D1712; --surface-2:#241C15; --ink:#F3ECDD; --ink-muted:#B7AA92;
+      --line:#332A20; --accent:#E0A73B; --accent-strong:#F2C25E; --velvet:#B24C5E;
+      --shadow: 0 2px 14px rgba(0,0,0,.45);
+    }
+  }
+  /* Explicit override — wired to the theme toggle below, independent of OS
+     preference. Mirrors the same three-state pattern @matiq/core's own
+     tokens.css uses (system → media query, explicit → attribute). */
+  :root[data-matiq-theme='dark']{
+    --bg:#14100D; --surface:#1D1712; --surface-2:#241C15; --ink:#F3ECDD; --ink-muted:#B7AA92;
+    --line:#332A20; --accent:#E0A73B; --accent-strong:#F2C25E; --velvet:#B24C5E;
+    --shadow: 0 2px 14px rgba(0,0,0,.45);
+  }
+  :root[data-matiq-theme='light']{
+    --bg:#F6F1E7; --surface:#FFFFFF; --surface-2:#EFE7D6; --ink:#241C15; --ink-muted:#6B5E4C;
+    --line:#DED2BA; --accent:#B87F1E; --accent-strong:#8F5F12; --velvet:#8B2635;
+    --shadow: 0 2px 10px rgba(40,30,15,.08);
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height:1.65;
+  }
+  .mono{ font-family:'JetBrains Mono', ui-monospace, monospace; }
+  a{ color:var(--accent); }
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+
+  header.top{
+    position:sticky; top:0; z-index:10; background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px); border-bottom:1px solid var(--line);
+  }
+  .top-inner{ display:flex; align-items:center; justify-content:space-between; padding:14px 0; flex-wrap: wrap; gap: 10px; }
+  .brand{ display:flex; align-items:baseline; gap:10px; }
+  .brand .wordmark{ font-family:'Bebas Neue', sans-serif; font-size:26px; letter-spacing:.08em; color:var(--accent-strong); }
+  .brand .sub{ font-size:12px; color:var(--ink-muted); font-family:'JetBrains Mono',monospace; }
+  nav.quick{ display:flex; gap:16px; flex-wrap:wrap; align-items:center; }
+  nav.quick a{ font-size:13px; text-decoration:none; color:var(--ink-muted); }
+  nav.quick a:hover{ color:var(--accent); }
+  #theme-toggle{
+    font-family:'JetBrains Mono',monospace; font-size:12px; padding:5px 11px; border-radius:999px;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer;
+  }
+  #theme-toggle:hover{ border-color:var(--accent); color:var(--accent); }
+
+  .hero{ padding:64px 0 40px; border-bottom:1px solid var(--line); }
+  .hero .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--velvet); margin-bottom:16px; }
+  .hero h1{ font-size:clamp(26px,4vw,40px); font-weight:800; max-width:22ch; margin:0 0 16px; text-wrap:balance; }
+  .hero p{ max-width:64ch; color:var(--ink-muted); font-size:16px; margin:0; }
+  .badges{ display:flex; gap:8px; flex-wrap:wrap; margin-top:20px; }
+  .badge{ font-family:'JetBrains Mono',monospace; font-size:11px; padding:5px 10px; border:1px solid var(--line); border-radius:999px; color:var(--ink-muted); }
+
+  section.demo{ padding:52px 0; border-bottom:1px solid var(--line); scroll-margin-top:70px; }
+  .demo-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap; margin-bottom:22px; }
+  .demo-head .eyebrow2{ font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); display:block; margin-bottom:6px; font-family:'JetBrains Mono',monospace; }
+  .demo-head h2{ font-size:22px; font-weight:800; margin:0; }
+  .demo-head p{ max-width:46ch; color:var(--ink-muted); font-size:14px; margin:8px 0 0; }
+
+  .stage{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:26px; box-shadow:var(--shadow); }
+  .stage.narrow{ max-width:460px; }
+  .stage-row{ display:flex; gap:20px; flex-wrap:wrap; }
+
+  .notes{ display:flex; flex-direction:column; gap:8px; margin-top:16px; }
+  .note{ font-size:12.5px; color:var(--ink-muted); background:var(--surface-2); border-radius:7px; padding:8px 11px; }
+  .note b{ color:var(--ink); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--surface); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:1px 6px; }
+
+  .toolbar{ display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .toolbar button{ font-family: inherit; font-size:12.5px; padding:6px 12px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; }
+  .toolbar button:hover{ border-color:var(--accent); color:var(--accent); }
+
+  matiq-video-player{ max-width:560px; }
+
+  .code-tabs{ margin-top:18px; }
+  .tab-buttons{ display:flex; gap:4px; }
+  .tab-buttons button{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:6px 12px; border:1px solid var(--line); border-bottom:0;
+    background:var(--surface-2); color:var(--ink-muted); cursor:pointer; border-radius:7px 7px 0 0;
+  }
+  .tab-buttons button.active{ background:var(--surface); color:var(--accent); border-color:var(--line); }
+  pre.snippet{
+    margin:0; padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-radius:0 8px 8px 8px;
+    overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink); display:none;
+  }
+  pre.snippet.active{ display:block; }
+
+  footer{ padding:44px 0 60px; }
+  .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .chip{ font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:5px 10px; border:1px solid var(--line); border-radius:5px; color:var(--ink-muted); }
+  footer p{ color:var(--ink-muted); font-size:13.5px; max-width:60ch; }
+</style>
+</head>
+<body>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand">
+        <span class="wordmark">MATIQ</span>
+        <span class="sub">v0.2 · framework-agnostic</span>
+      </div>
+      <nav class="quick">
+        <a href="#date-picker">Date picker</a>
+        <a href="#video-player">Video</a>
+        <a href="#image-viewer">Gallery</a>
+        <a href="#bar-chart">Bar chart</a>
+        <a href="#pie-chart">Pie chart</a>
+        <button id="theme-toggle" type="button" aria-label="Toggle light/dark mode">🌓 Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero wrap">
+    <div class="eyebrow">LIVE COMPONENT SHOWCASE — BUILT FROM @matiq/core</div>
+    <h1>Five components, one TypeScript core, zero framework dependencies</h1>
+    <p>Everything on this page loads straight from <span class="mono">dist/@matiq/core</span> — the same Custom Elements used by the React and Vue wrappers, with identical behavior. Keyboard support, ARIA and animation are each implemented exactly once, right here.</p>
+    <div class="badges">
+      <span class="badge">Strict TypeScript</span>
+      <span class="badge">WCAG / ARIA APG</span>
+      <span class="badge">prefers-reduced-motion aware</span>
+      <span class="badge">light + dark via CSS vars</span>
+    </div>
+  </div>
+
+  <main class="wrap">
+
+    <section class="demo" id="date-picker">
+      <div class="demo-head">
+        <div>
+          <span class="eyebrow2">01 / DATE &amp; RANGE PICKER</span>
+          <h2>Date &amp; range picker</h2>
+          <p>Direct text entry, Jalali/Gregorian calendars, range selection with hover preview, and ready-made presets.</p>
+        </div>
+      </div>
+      <div class="stage-row">
+        <div class="stage narrow">
+          <p class="note" style="margin-bottom:12px"><b>Single date</b> — weekend days (Friday) are disabled as an example.</p>
+          <matiq-date-picker id="dp" calendar="jalali"></matiq-date-picker>
+        </div>
+        <div class="stage narrow">
+          <p class="note" style="margin-bottom:12px"><b>Range</b> — two months side by side, plus presets.</p>
+          <matiq-date-picker id="dpRange" range calendar="jalali"></matiq-date-picker>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="note"><b>Keyboard:</b> <kbd>◀ ▶ ▲ ▼</kbd> move between days, <kbd>PageUp/Down</kbd> previous/next month, <kbd>Shift+PageUp/Down</kbd> previous/next year, <kbd>Home/End</kbd> start/end of week, <kbd>Esc</kbd> close.</div>
+        <div class="note"><b>ARIA:</b> the <span class="mono">W3C ARIA APG datepicker dialog</span> pattern — <span class="mono">aria-haspopup, aria-expanded, aria-current="date", aria-selected</span>, and month changes announced via <span class="mono">aria-live</span>.</div>
+      </div>
+      <div class="code-tabs" data-group="dp">
+        <div class="tab-buttons">
+          <button data-tab="wc" class="active">Web Component</button>
+          <button data-tab="react">React</button>
+          <button data-tab="vue">Vue</button>
+        </div>
+        <pre class="snippet active" data-tab="wc">&lt;matiq-date-picker calendar="jalali" range&gt;&lt;/matiq-date-picker&gt;
+
+el.disabledDates = { weekdays: [5] };
+el.addEventListener('change', (e) =&gt; console.log(e.detail.value));</pre>
+        <pre class="snippet" data-tab="react">import { DatePicker } from '@matiq/react';
+
+&lt;DatePicker
+  range
+  calendar="jalali"
+  disabledDates={{ weekdays: [5] }}
+  onChange={(d) =&gt; console.log(d.value)}
+/&gt;</pre>
+        <pre class="snippet" data-tab="vue">&lt;script setup&gt;
+import { DatePicker } from '@matiq/vue';
+&lt;/script&gt;
+
+&lt;DatePicker range calendar="jalali"
+  :disabled-dates="{ weekdays: [5] }"
+  @change="(d) =&gt; console.log(d.value)" /&gt;</pre>
+      </div>
+    </section>
+
+    <section class="demo" id="video-player">
+      <div class="demo-head">
+        <div>
+          <span class="eyebrow2">02 / VIDEO PLAYER</span>
+          <h2>Video player</h2>
+          <p>Explicit playback states, custom scrub-preview thumbnails, picture-in-picture, touch gestures.</p>
+        </div>
+      </div>
+      <div class="stage">
+        <matiq-video-player
+          id="video"
+          src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+          poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450'%3E%3Crect width='800' height='450' fill='%231D1712'/%3E%3C/svg%3E">
+        </matiq-video-player>
+        <div class="notes">
+          <div class="note"><b>Keyboard:</b> <kbd>Space</kbd> play/pause, <kbd>←/→</kbd> seek 5s, <kbd>↑/↓</kbd> volume, <kbd>M</kbd> mute, <kbd>F</kbd> fullscreen, <kbd>C</kbd> captions.</div>
+          <div class="note"><b>Touch:</b> double-tap left/right to seek 10s, vertical swipe to adjust volume.</div>
+          <div class="note"><b>Current state:</b> <span id="video-state">idle</span> — all seven states (idle/loading/buffering/playing/paused/seeking/ended/error) have distinct visuals.</div>
+        </div>
+      </div>
+      <div class="code-tabs" data-group="vp">
+        <div class="tab-buttons">
+          <button data-tab="wc" class="active">Web Component</button>
+          <button data-tab="react">React</button>
+          <button data-tab="vue">Vue</button>
+        </div>
+        <pre class="snippet active" data-tab="wc">&lt;matiq-video-player src="movie.mp4" poster="cover.jpg"&gt;&lt;/matiq-video-player&gt;
+
+el.getPreviewThumbnail = (t) =&gt; `/thumbs/${Math.floor(t)}.jpg`;</pre>
+        <pre class="snippet" data-tab="react">import { VideoPlayer } from '@matiq/react';
+
+&lt;VideoPlayer src="movie.mp4" poster="cover.jpg"
+  getPreviewThumbnail={(t) =&gt; `/thumbs/${Math.floor(t)}.jpg`} /&gt;</pre>
+        <pre class="snippet" data-tab="vue">&lt;VideoPlayer src="movie.mp4" poster="cover.jpg"
+  :get-preview-thumbnail="(t) =&gt; `/thumbs/${Math.floor(t)}.jpg`" /&gt;</pre>
+      </div>
+    </section>
+
+    <section class="demo" id="image-viewer">
+      <div class="demo-head">
+        <div>
+          <span class="eyebrow2">03 / IMAGE VIEWER</span>
+          <h2>Image viewer &amp; gallery</h2>
+          <p>Thumbnail → main image → lightbox, with mouse-wheel/double-click zoom and full focus trapping.</p>
+        </div>
+      </div>
+      <div class="stage">
+        <matiq-image-viewer id="gallery"></matiq-image-viewer>
+        <div class="notes">
+          <div class="note"><b>Keyboard in the lightbox:</b> <kbd>←/→</kbd> next/previous image, <kbd>Esc</kbd> close (focus returns to the trigger element), <kbd>Tab</kbd> cycles between controls.</div>
+          <div class="note"><b>Zoom:</b> mouse wheel or double-click to zoom, then drag to pan — pinch/double-tap on mobile.</div>
+        </div>
+      </div>
+      <div class="code-tabs" data-group="iv">
+        <div class="tab-buttons">
+          <button data-tab="wc" class="active">Web Component</button>
+          <button data-tab="react">React</button>
+          <button data-tab="vue">Vue</button>
+        </div>
+        <pre class="snippet active" data-tab="wc">el.images = [{ src, alt, caption }, ...];</pre>
+        <pre class="snippet" data-tab="react">import { ImageViewer } from '@matiq/react';
+
+&lt;ImageViewer images={photos} onChange={(d) =&gt; console.log(d.index)} /&gt;</pre>
+        <pre class="snippet" data-tab="vue">&lt;ImageViewer :images="photos" @change="(d) =&gt; console.log(d.index)" /&gt;</pre>
+      </div>
+    </section>
+
+    <section class="demo" id="bar-chart">
+      <div class="demo-head">
+        <div>
+          <span class="eyebrow2">04 / BAR CHART</span>
+          <h2>Bar chart</h2>
+          <p>Zero-based axis, direct labels, animated entrance (respects reduced-motion), a screen-reader data table.</p>
+        </div>
+        <div class="toolbar">
+          <button data-sort="desc">Sort descending</button>
+          <button data-sort="asc">Sort ascending</button>
+          <button data-sort="none">Original order</button>
+        </div>
+      </div>
+      <div class="stage">
+        <matiq-bar-chart id="bar" title="Weekly café sales (cups)"></matiq-bar-chart>
+      </div>
+      <div class="code-tabs" data-group="bc">
+        <div class="tab-buttons">
+          <button data-tab="wc" class="active">Web Component</button>
+          <button data-tab="react">React</button>
+          <button data-tab="vue">Vue</button>
+        </div>
+        <pre class="snippet active" data-tab="wc">&lt;matiq-bar-chart title="Weekly sales" sort="desc"&gt;&lt;/matiq-bar-chart&gt;
+el.data = [{ label: 'Saturday', value: 120 }, ...];</pre>
+        <pre class="snippet" data-tab="react">import { BarChart } from '@matiq/react';
+
+&lt;BarChart title="Weekly sales" sort="desc" data={weeklySales} /&gt;</pre>
+        <pre class="snippet" data-tab="vue">&lt;BarChart title="Weekly sales" sort="desc" :data="weeklySales" /&gt;</pre>
+      </div>
+    </section>
+
+    <section class="demo" id="pie-chart">
+      <div class="demo-head">
+        <div>
+          <span class="eyebrow2">05 / PIE CHART</span>
+          <h2>Pie chart</h2>
+          <p>Six-slice cap (merged into "Other" + a warning), donut mode with a center total, descending sort from 12 o'clock.</p>
+        </div>
+        <div class="toolbar">
+          <button id="toggle-donut">Toggle donut</button>
+          <button id="add-slices">Add too many categories</button>
+        </div>
+      </div>
+      <div class="stage">
+        <matiq-pie-chart id="pie" title="Browser share of visits" donut></matiq-pie-chart>
+      </div>
+      <div class="code-tabs" data-group="pc">
+        <div class="tab-buttons">
+          <button data-tab="wc" class="active">Web Component</button>
+          <button data-tab="react">React</button>
+          <button data-tab="vue">Vue</button>
+        </div>
+        <pre class="snippet active" data-tab="wc">&lt;matiq-pie-chart title="Browser share" donut max-slices="6"&gt;&lt;/matiq-pie-chart&gt;
+el.data = [{ label: 'Chrome', value: 64 }, ...];</pre>
+        <pre class="snippet" data-tab="react">import { PieChart } from '@matiq/react';
+
+&lt;PieChart title="Browser share" donut maxSlices={6} data={browserShare} /&gt;</pre>
+        <pre class="snippet" data-tab="vue">&lt;PieChart title="Browser share" donut :max-slices="6" :data="browserShare" /&gt;</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="wrap">
+    <p>A framework-independent core, strict TypeScript, built once and wrapped thinly for React and Vue. The shared animation system (<span class="mono">core/src/animation.ts</span>) and accessibility helpers (<span class="mono">core/src/a11y.ts</span>) are identical behind all five components.</p>
+    <div class="chips">
+      <span class="chip">@matiq/core — strict TS, Custom Elements</span>
+      <span class="chip">@matiq/react</span>
+      <span class="chip">@matiq/vue</span>
+      <span class="chip">npm run build && npx serve . → /apps/demo/</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>

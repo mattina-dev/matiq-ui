@@ -1,0 +1,31 @@
+{
+  "name": "matiq-ui",
+  "private": true,
+  "version": "0.2.0",
+  "description": "A framework-agnostic component library — date picker, video player, image viewer, bar chart, pie chart — built once as Web Components and wrapped thinly for React and Vue.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -ws",
+    "dev:demo": "npx serve .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke": "node scripts/smoke.mjs",
+    "typecheck": "npm run typecheck -ws"
+  },
+  "author": "Mattina",
+  "devDependencies": {
+    "@types/react-dom": "^18.3.7",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^25.0.1",
+    "playwright": "^1.48.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5",
+    "vue": "^3.5.12"
+  },
+  "license": "MIT"
+}

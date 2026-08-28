@@ -1,0 +1,34 @@
+{
+  "name": "@matiq/react",
+  "version": "0.2.0",
+  "description": "Thin, typed React wrappers for @matiq/core. No behaviour lives here — only prop/attribute and event translation.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "LICENSE"],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "dependencies": {
+    "@matiq/core": "0.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12"
+  },
+  "keywords": ["react", "web-components", "custom-elements", "date-picker", "video-player", "chart", "wrapper"],
+  "author": "Mattina",
+  "license": "MIT"
+}
