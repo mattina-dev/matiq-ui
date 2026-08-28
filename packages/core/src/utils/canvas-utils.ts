@@ -1,6 +1,27 @@
 import { getMessages } from '../i18n.js';
+import type { ChartDatum } from '../types.js';
 
 /** Shared canvas + color helpers used by the chart components. */
+
+/**
+ * Coerces attribute-sourced chart data into well-formed data points.
+ *
+ * `data` reaches a chart as a JSON string from an attribute, so it can be any
+ * shape at all — `<matiq-bar-chart data='{"a":1}'>` is valid HTML. Anything
+ * that is not a `{ label, value }` pair with a finite numeric value cannot be
+ * plotted, and rendering it produced a NaN-sized mark and a blank table cell;
+ * a non-array threw inside the attribute callback, where the custom element
+ * reaction swallowed it and left the chart holding corrupt state.
+ */
+export function normalizeChartData(raw: unknown): ChartDatum[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((d): d is ChartDatum => (
+    !!d
+    && typeof d === 'object'
+    && typeof (d as ChartDatum).label === 'string'
+    && Number.isFinite((d as ChartDatum).value)
+  ));
+}
 
 /** Fallback categorical palette, used only when the host page hasn't linked
  * tokens.css (charts prefer the live `--matiq-chart-N` custom properties

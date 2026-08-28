@@ -1,4 +1,4 @@
-import { resizeCanvasToDisplaySize, formatNumber, niceMax, readChartPalette } from '../utils/canvas-utils.js';
+import { resizeCanvasToDisplaySize, formatNumber, niceMax, normalizeChartData, readChartPalette } from '../utils/canvas-utils.js';
 import { prefersReducedMotion, DURATION } from '../animation.js';
 import { getMessages } from '../i18n.js';
 import type { ChartDatum } from '../types.js';
@@ -104,7 +104,7 @@ export class MatiqBarChart extends HTMLElement {
 
   private parse(): void {
     let parsed: ChartDatum[] = [];
-    try { parsed = JSON.parse(this.getAttribute('data') || '[]'); } catch { parsed = []; }
+    try { parsed = normalizeChartData(JSON.parse(this.getAttribute('data') || '[]')); } catch { parsed = []; }
     const sort = this.getAttribute('sort') || 'none';
     if (sort === 'desc') parsed = [...parsed].sort((a, b) => b.value - a.value);
     if (sort === 'asc') parsed = [...parsed].sort((a, b) => a.value - b.value);

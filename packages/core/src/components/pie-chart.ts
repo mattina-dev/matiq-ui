@@ -1,4 +1,4 @@
-import { resizeCanvasToDisplaySize, formatNumber, readChartPalette } from '../utils/canvas-utils.js';
+import { resizeCanvasToDisplaySize, formatNumber, normalizeChartData, readChartPalette } from '../utils/canvas-utils.js';
 import { prefersReducedMotion, DURATION } from '../animation.js';
 import { getMessages, format } from '../i18n.js';
 import type { ChartDatum } from '../types.js';
@@ -126,7 +126,7 @@ export class MatiqPieChart extends HTMLElement {
 
   private parse(): void {
     let raw: ChartDatum[] = [];
-    try { raw = JSON.parse(this.getAttribute('data') || '[]'); } catch { raw = []; }
+    try { raw = normalizeChartData(JSON.parse(this.getAttribute('data') || '[]')); } catch { raw = []; }
     raw = [...raw].sort((a, b) => b.value - a.value);
 
     const t = getMessages().pieChart;

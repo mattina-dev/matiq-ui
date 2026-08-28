@@ -199,7 +199,10 @@ export function getCanvasCalls(canvas: HTMLCanvasElement): CanvasCall[] {
 }
 
 export function clearCanvasCalls(canvas: HTMLCanvasElement): void {
-  canvasCalls.set(canvas, []);
+  // Truncate in place: the recording context closes over this exact array, so
+  // replacing it would leave the context writing to the discarded one.
+  const calls = canvasCalls.get(canvas);
+  if (calls) calls.length = 0;
 }
 
 const CONTEXT_METHODS = [
