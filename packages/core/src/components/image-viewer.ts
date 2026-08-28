@@ -228,8 +228,14 @@ export class MatiqImageViewer extends HTMLElement {
       b.classList.toggle('active', idx === this.index);
       b.setAttribute('aria-selected', String(idx === this.index));
     });
-    this.dispatchEvent(new CustomEvent('change', { detail: { index: this.index }, bubbles: true, composed: true }));
+    // `silent` marks the programmatic paths — the initial render and a new
+    // `images` assignment — as opposed to the user stepping through the
+    // gallery. Neither announces, and neither reports a change: emitting one
+    // for a render the user did not cause is misleading, and it can drive a
+    // controlled consumer that rebuilds its `images` array in response into
+    // an update loop.
     if (!opts.silent) {
+      this.dispatchEvent(new CustomEvent('change', { detail: { index: this.index }, bubbles: true, composed: true }));
       const t = getMessages().imageViewer;
       const base = format(t.imageAnnouncement, { index: this.index + 1, total: this.items.length });
       announce(item.caption ? `${base}: ${item.caption}` : base);

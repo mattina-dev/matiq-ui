@@ -93,6 +93,21 @@ describe('MatiqImageViewer — loading and selection', () => {
     expect(q(el, '.main .counter').textContent).toBe('2 / 3');
   });
 
+  it('does not emit change when images are assigned, only when the user navigates', async () => {
+    // A change event for a render the user did not cause is misleading, and
+    // can drive a controlled consumer that rebuilds its images array in
+    // response into an update loop.
+    const el = mount<Viewer>('matiq-image-viewer');
+    const changes = recordEvents<{ index: number }>(el, 'change');
+    el.images = IMAGES;
+    await flush();
+    expect(changes).toHaveLength(0);
+
+    click(qa<HTMLButtonElement>(el, '.thumbs button')[1]!);
+    await flush();
+    expect(changes).toEqual([{ index: 1 }]);
+  });
+
   it('emits change with the new index when the image changes', async () => {
     const el = await mountViewer();
     const changes = recordEvents<{ index: number }>(el, 'change');
