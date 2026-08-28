@@ -12,6 +12,11 @@ together and released in lockstep.
 
 ### Added
 
+- A substantially expanded test suite: 354 unit tests and 54 browser checks,
+  including a cross-framework suite that runs the same interaction script as a
+  Web Component, through React and through Vue and compares the three to each
+  other, plus reduced-motion coverage that checks both that motion shortens and
+  that the end state is unchanged. Coverage reporting via `npm run test:coverage`.
 - Open source project scaffolding: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
   `SECURITY.md`, this changelog, GitHub issue and pull request templates, and a
   continuous integration workflow.
@@ -36,6 +41,35 @@ together and released in lockstep.
 
 ### Fixed
 
+- The date picker accepted impossible typed dates. Input was matched against
+  the *shape* of a date but never validated, so `2026-13-45`, `2026-02-30`
+  and `2026-05-00` became the element's `value` and were emitted on
+  `change`. Typed input is now validated against the length of the month in
+  the displayed calendar, and rejected text is reverted.
+- The `range` attribute was observed but never acted on, so switching it
+  after connection left the panel in its previous mode. Because the framework
+  wrappers apply attributes in a post-mount effect, `<DatePicker range />` in
+  React rendered a single-month picker with no presets where the same markup
+  used directly rendered two months.
+- Calendar grid navigation ignored the rendered geometry. Movement indexed a
+  filtered list of enabled days rather than the grid, so `Home`/`End` did not
+  land on the ends of a week and `ArrowUp`/`ArrowDown` moved more than a week
+  whenever a disabled day fell in between.
+- The lightbox focus trap never trapped. `trapFocus` read `activeElement`
+  from the root it was given, but only `Document` and `ShadowRoot` expose it,
+  and the gallery roots its trap at an element — so `Tab` moved straight out
+  of the open lightbox into the page behind it.
+- The gallery emitted `change` when its `images` were assigned, reporting a
+  change the user did not make and risking an update loop in a controlled
+  consumer. It is now emitted only for user navigation.
+- Charts rendered unplottable data. A non-array `data` attribute threw inside
+  the attribute callback, where the reaction swallows it, leaving corrupt
+  state; entries with missing, non-numeric, NaN or infinite values produced a
+  NaN-sized mark and a blank cell in the screen-reader table. Both charts now
+  drop what cannot be plotted.
+- The video player's control bar could not shrink or wrap, so on a narrow
+  viewport it overflowed the player and pushed content past the edge of the
+  screen.
 - Chart tooltips were unreadable in dark mode. Both charts draw the tooltip as
   `background: var(--mn-ink)` with `color: var(--mn-bg, #fff)`, but neither
   defined `--mn-bg`, so the text was always white — white-on-near-white once

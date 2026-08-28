@@ -68,12 +68,31 @@ video.getPreviewThumbnail = (t) => {
 };
 
 // ---------- image viewer ----------
+// Sample images are generated locally rather than fetched, so the demo (and
+// the browser smoke test that drives it) works offline and renders the same
+// thing every time.
+function samplePhoto(width, height, hue, title) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="hsl(${hue} 45% 62%)"/>
+      <stop offset="1" stop-color="hsl(${(hue + 40) % 360} 40% 32%)"/>
+    </linearGradient>
+  </defs>
+  <rect width="${width}" height="${height}" fill="url(#g)"/>
+  <circle cx="${width * 0.72}" cy="${height * 0.28}" r="${height * 0.13}" fill="hsl(${(hue + 180) % 360} 65% 82%)" opacity="0.85"/>
+  <path d="M0 ${height * 0.74} L${width * 0.28} ${height * 0.52} L${width * 0.52} ${height * 0.78} L${width * 0.74} ${height * 0.58} L${width} ${height * 0.82} L${width} ${height} L0 ${height} Z" fill="hsl(${hue} 35% 22%)" opacity="0.7"/>
+  <text x="${width / 2}" y="${height * 0.93}" text-anchor="middle" font-family="monospace" font-size="${height * 0.055}" fill="hsl(${hue} 30% 92%)">${title}</text>
+</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
 const gallery = document.getElementById('gallery');
 gallery.images = [
-  { src: 'https://picsum.photos/seed/matiq-1/900/700', alt: 'First scene', caption: 'An afternoon café — sample photo 1' },
-  { src: 'https://picsum.photos/seed/matiq-2/900/700', alt: 'Second scene', caption: 'Natural light through a window — sample photo 2' },
-  { src: 'https://picsum.photos/seed/matiq-3/900/700', alt: 'Third scene', caption: 'A minimal desk setup — sample photo 3' },
-  { src: 'https://picsum.photos/seed/matiq-4/900/700', alt: 'Fourth scene', caption: 'Architectural detail — sample photo 4' },
+  { src: samplePhoto(900, 700, 28, 'Sample 1'), thumbnail: samplePhoto(160, 120, 28, '1'), alt: 'An abstract landscape in warm amber tones', caption: 'An afternoon café — sample photo 1' },
+  { src: samplePhoto(900, 700, 96, 'Sample 2'), thumbnail: samplePhoto(160, 120, 96, '2'), alt: 'An abstract landscape in green tones', caption: 'Natural light through a window — sample photo 2' },
+  { src: samplePhoto(900, 700, 205, 'Sample 3'), thumbnail: samplePhoto(160, 120, 205, '3'), alt: 'An abstract landscape in blue tones', caption: 'A minimal desk setup — sample photo 3' },
+  { src: samplePhoto(900, 700, 320, 'Sample 4'), thumbnail: samplePhoto(160, 120, 320, '4'), alt: 'An abstract landscape in magenta tones', caption: 'Architectural detail — sample photo 4' },
 ];
 
 // ---------- bar chart ----------

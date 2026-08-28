@@ -64,6 +64,7 @@ matiq/
 | `npm test` | Vitest + jsdom — component logic, wrappers, regressions |
 | `npm run test:watch` | The same suite in watch mode |
 | `npm run smoke` | Playwright against real Chromium — requires a prior build |
+| `npm run test:coverage` | The unit suite with v8 coverage, written to `coverage/` |
 | `npm run verify` | build → typecheck → test, in the order CI uses |
 | `npm run dev:demo` | Serves the repo so the demo can be opened in a browser |
 
@@ -86,10 +87,29 @@ npm run build && npm test          # unit tests
 npm run build && npm run smoke     # real-browser smoke test
 ```
 
-The unit tests run in jsdom, which does not implement `matchMedia`, the Web
-Animations API, `ResizeObserver` or 2D canvas. `test/setup.ts` provides minimal
-test-only polyfills for those. Anything that depends on real layout, real focus
-behavior or real pixels belongs in the Playwright smoke test instead.
+The unit tests run in jsdom, which implements neither `matchMedia`, the Web
+Animations API, `ResizeObserver`, 2D canvas, media playback nor layout.
+`test/setup.ts` installs controllable stand-ins for all of them, and the
+shared helpers under `test/helpers/` let a test flip `prefers-reduced-motion`,
+drive a mocked media element through its event sequence, inspect the drawing
+commands a chart issued, and assert on accessible names and the charts'
+screen-reader tables. Anything that depends on real layout, real focus
+behaviour or real pixels belongs in the Playwright smoke test instead.
+
+Two conventions are worth knowing before adding tests:
+
+- **Test behaviour, not presence.** A test that only asserts an element
+  exists will not fail when the behaviour breaks. Prefer driving a real
+  interaction and asserting on the outcome a user or an assistive technology
+  would perceive.
+- **Check the test can fail.** When adding a regression test, break the fix
+  and confirm the test catches it. Several tests in this suite were found to
+  be passing vacuously that way, including one that missed a real
+  cross-framework difference.
+
+Behaviour that must be identical across the three usage modes belongs in
+`test/cross-framework/`, which mounts a component as a Web Component, through
+React and through Vue, and compares the three to each other.
 
 ---
 

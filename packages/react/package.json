@@ -1,7 +1,7 @@
 {
   "name": "@matiq/react",
   "version": "0.2.0",
-  "description": "Thin, typed React wrappers for @matiq/core. No behaviour lives here — only prop/attribute and event translation.",
+  "description": "Thin, typed React wrappers for @matiq/core. No behaviour lives here \u2014 only prop/attribute and event translation.",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -13,10 +13,13 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["dist", "LICENSE"],
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
   "scripts": {
-    "build": "tsup",
-    "dev": "tsup --watch",
+    "build": "node init && tsup",
+    "dev": "node init && tsup --watch",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
@@ -28,7 +31,15 @@
   "devDependencies": {
     "@types/react": "^18.3.12"
   },
-  "keywords": ["react", "web-components", "custom-elements", "date-picker", "video-player", "chart", "wrapper"],
+  "keywords": [
+    "react",
+    "web-components",
+    "custom-elements",
+    "date-picker",
+    "video-player",
+    "chart",
+    "wrapper"
+  ],
   "author": "Matina Safaei",
   "license": "MIT"
 }

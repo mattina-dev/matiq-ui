@@ -42,12 +42,12 @@ const STYLE = `
   .controls {
     position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px 10px;
     background: linear-gradient(to top, rgba(0,0,0,.75), rgba(0,0,0,0));
-    display: flex; flex-direction: column; gap: 6px;
+    display: flex; flex-direction: column; gap: 6px; min-width: 0;
     opacity: 1; transition: opacity var(--mn-dur) ease; color: var(--mn-ink);
   }
   :host(.hide-controls) .controls { opacity: 0; pointer-events: none; }
   :host([data-state="paused"]) .controls, :host([data-state="ended"]) .controls { opacity: 1; pointer-events: auto; }
-  .bar-row { display: flex; align-items: center; gap: 4px; }
+  .bar-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
   .progress { position: relative; height: 14px; display: flex; align-items: center; cursor: pointer; flex: 1; }
   .progress .track { position: relative; height: 4px; width: 100%; background: rgba(255,255,255,.25); border-radius: 3px; overflow: hidden; }
   .progress .buffered { position: absolute; inset: 0; width: 0%; background: rgba(255,255,255,.35); }
@@ -60,13 +60,16 @@ const STYLE = `
   .preview img { width: 120px; height: 68px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(255,255,255,.3); background: #111; }
   .preview .t { background: rgba(0,0,0,.85); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
 
-  .row2 { display: flex; align-items: center; gap: 10px; }
+  /* The control bar has to survive a narrow player. Without wrapping and
+     shrinkable children the row keeps its intrinsic width and overflows the
+     host, which scrolls the whole page sideways on a phone. */
+  .row2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; row-gap: 6px; min-width: 0; }
   button.ctl { background: transparent; border: 0; color: var(--mn-ink); cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
   button.ctl:hover { color: var(--mn-accent); }
   button.ctl:focus-visible, .progress:focus-visible { outline: 2px solid var(--mn-accent); outline-offset: 2px; }
   .time { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--mn-ink); opacity: .9; white-space: nowrap; }
-  .spacer { flex: 1; }
-  .vol-slider { width: 60px; accent-color: var(--mn-accent); }
+  .spacer { flex: 1 1 0; min-width: 0; }
+  .vol-slider { flex: 0 1 60px; width: 60px; min-width: 36px; accent-color: var(--mn-accent); }
   select.speed { background: rgba(255,255,255,.08); color: var(--mn-ink); border: 1px solid rgba(255,255,255,.25); border-radius: 6px; font-size: 12px; padding: 2px 4px; }
   .cc-btn.active, .pip-btn.active { color: var(--mn-accent); }
   .gesture-flash {

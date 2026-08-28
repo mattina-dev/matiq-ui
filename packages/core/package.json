@@ -24,11 +24,18 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup",
-    "dev": "tsup --watch",
+    "build": "node init && tsup",
+    "dev": "node init && tsup --watch",
     "typecheck": "tsc --noEmit"
   },
-  "keywords": ["web-components", "custom-elements", "date-picker", "video-player", "chart", "framework-agnostic"],
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "date-picker",
+    "video-player",
+    "chart",
+    "framework-agnostic"
+  ],
   "author": "Matina Safaei",
   "license": "MIT"
 }

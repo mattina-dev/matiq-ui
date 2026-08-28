@@ -614,8 +614,19 @@ Three layers, each guaranteeing something different:
 | Layer | Command | Guarantees |
 |---|---|---|
 | Types | `npm run typecheck` | The public API is internally consistent |
-| Unit | `npm test` | Component logic, wrappers, and past regressions — 28 tests across 6 files |
-| Browser | `npm run smoke` | Real DOM, real focus, real keyboard, real rendering — 18 checks |
+| Unit | `npm test` | Component behaviour, wrappers, cross-framework consistency and past regressions — 354 tests across 15 files |
+| Browser | `npm run smoke` | Real DOM, real focus, real keyboard, real canvas painting and real layout — 54 checks |
+| Coverage | `npm run test:coverage` | v8 coverage over the shipped source — currently 92% of statements, 89% of branches |
+
+A dedicated suite mounts each component as a Web Component, through
+`@matiq/react` and through `@matiq/vue`, runs the same interaction script
+against all three and compares the results to each other, so a behavioural
+difference between the usage modes fails the build.
+
+The browser suite runs with every external request blocked, so it never
+depends on network availability. It needs a Chromium: it uses Playwright's
+own, or a locally installed Chrome, or the binary named by
+`MATIQ_SMOKE_BROWSER`.
 
 Regression tests deliberately re-create bugs that actually occurred, so they
 cannot come back:

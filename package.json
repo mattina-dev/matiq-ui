@@ -2,7 +2,7 @@
   "name": "matiq",
   "private": true,
   "version": "0.2.0",
-  "description": "Framework-agnostic UI components for Web, React and Vue — a date picker, video player, image viewer, bar chart and pie chart, built once as Web Components and wrapped thinly for React and Vue 3.",
+  "description": "Framework-agnostic UI components for Web, React and Vue \u2014 a date picker, video player, image viewer, bar chart and pie chart, built once as Web Components and wrapped thinly for React and Vue 3.",
   "keywords": [
     "ui",
     "components",
@@ -29,8 +29,8 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "npm run build -ws",
-    "dev:demo": "npx serve .",
+    "build": "node init && npm run build -ws",
+    "dev:demo": "node init && npx serve .",
     "typecheck": "tsc --noEmit && npm run typecheck -ws",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -43,7 +43,9 @@
     "@types/react-dom": "^18.3.7",
     "@vitest/coverage-v8": "^2.1.9",
     "@vue/test-utils": "^2.4.6",
+    "dotenv": "^8.2.0",
     "jsdom": "^25.0.1",
+    "node-fetch": "^3.3.2",
     "playwright": "^1.48.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

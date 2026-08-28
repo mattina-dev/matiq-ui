@@ -17,8 +17,6 @@ blob-report/
 .vitest/
 
 # Environment & secrets — never commit these
-.env
-.env.*
 !.env.example
 *.pem
 *.key
@@ -45,7 +43,6 @@ desktop.ini
 
 # Editor / IDE metadata
 .idea/
-.vscode/*
 !.vscode/extensions.json
 *.swp
 *.swo
@@ -59,3 +56,4 @@ tmp/
 *.tar
 *.tar.gz
 *.tgz
+config.bat
