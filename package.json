@@ -1,20 +1,43 @@
 {
-  "name": "matiq-ui",
+  "name": "matiq",
   "private": true,
   "version": "0.2.0",
-  "description": "A framework-agnostic component library — date picker, video player, image viewer, bar chart, pie chart — built once as Web Components and wrapped thinly for React and Vue.",
+  "description": "Framework-agnostic UI components for Web, React and Vue — a date picker, video player, image viewer, bar chart and pie chart, built once as Web Components and wrapped thinly for React and Vue 3.",
+  "keywords": [
+    "ui",
+    "components",
+    "web-components",
+    "custom-elements",
+    "react",
+    "vue",
+    "framework-agnostic",
+    "accessibility",
+    "typescript"
+  ],
+  "homepage": "https://github.com/mattina-dev/matiq#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mattina-dev/matiq.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mattina-dev/matiq/issues"
+  },
   "workspaces": [
     "packages/*"
   ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "build": "npm run build -ws",
     "dev:demo": "npx serve .",
+    "typecheck": "npm run typecheck -ws",
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke": "node scripts/smoke.mjs",
-    "typecheck": "npm run typecheck -ws"
+    "verify": "npm run build && npm run typecheck && npm test"
   },
-  "author": "Mattina",
+  "author": "Matina Safaei",
   "devDependencies": {
     "@types/react-dom": "^18.3.7",
     "@vue/test-utils": "^2.4.6",

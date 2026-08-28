@@ -29,6 +29,6 @@
     "typecheck": "tsc --noEmit"
   },
   "keywords": ["web-components", "custom-elements", "date-picker", "video-player", "chart", "framework-agnostic"],
-  "author": "Mattina",
+  "author": "Matina Safaei",
   "license": "MIT"
 }

@@ -1,4 +1,61 @@
+# Dependencies
 node_modules/
-.DS_Store
+.pnp/
+.pnp.js
+
+# Build output
 dist/
+build/
+*.tsbuildinfo
+
+# Test / tooling output
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+.vitest/
+
+# Environment & secrets — never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.json
+.npmrc
+
+# Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS metadata
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+
+# Editor / IDE metadata
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# Local caches & archives
+.cache/
+.tmp/
+tmp/
+*.zip
+*.tar
+*.tar.gz
+*.tgz

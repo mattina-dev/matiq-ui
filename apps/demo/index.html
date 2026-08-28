@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Matiq — Live Component Showcase</title>
+<title>Matiq — Framework-agnostic UI components for Web, React &amp; Vue</title>
+<meta name="description" content="Matiq is a framework-agnostic UI component library built with Web Components, with first-class React and Vue 3 integrations. Build once. Use everywhere." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%9E%EF%B8%8F%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -104,6 +105,26 @@
   }
   pre.snippet.active{ display:block; }
 
+  /* --- architecture diagram --- */
+  .arch{ display:flex; flex-direction:column; align-items:center; gap:0; }
+  .arch-box{
+    background:var(--surface-2); border:1px solid var(--line); border-radius:10px;
+    padding:16px 20px; text-align:center; max-width:560px; width:100%;
+  }
+  .arch-box.core{ border-color:var(--accent); border-width:2px; background:var(--surface); }
+  .arch-box .kicker{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--accent); display:block; margin-bottom:6px;
+  }
+  .arch-box .name{ font-weight:800; font-size:15px; display:block; margin-bottom:8px; }
+  .arch-box ul{ margin:0; padding:0; list-style:none; font-size:12.5px; color:var(--ink-muted); line-height:1.9; }
+  .arch-arrow{ color:var(--ink-muted); font-size:20px; line-height:1; padding:10px 0; }
+  .arch-row{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; width:100%; }
+  .arch-row .arch-box{ flex:1 1 180px; max-width:230px; }
+  .arch-row .arch-box .name{ margin-bottom:4px; }
+  .arch-row .arch-box .role{ font-size:11.5px; color:var(--ink-muted); font-family:'JetBrains Mono',monospace; }
+  .arch-caption{ font-size:13px; color:var(--ink-muted); max-width:68ch; margin:22px auto 0; text-align:center; }
+
   footer{ padding:44px 0 60px; }
   .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
   .chip{ font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:5px 10px; border:1px solid var(--line); border-radius:5px; color:var(--ink-muted); }
@@ -116,9 +137,10 @@
     <div class="wrap top-inner">
       <div class="brand">
         <span class="wordmark">MATIQ</span>
-        <span class="sub">v0.2 · framework-agnostic</span>
+        <span class="sub">v0.2 · Build once. Use everywhere.</span>
       </div>
       <nav class="quick">
+        <a href="#architecture">Architecture</a>
         <a href="#date-picker">Date picker</a>
         <a href="#video-player">Video</a>
         <a href="#image-viewer">Gallery</a>
@@ -131,8 +153,8 @@
 
   <div class="hero wrap">
     <div class="eyebrow">LIVE COMPONENT SHOWCASE — BUILT FROM @matiq/core</div>
-    <h1>Five components, one TypeScript core, zero framework dependencies</h1>
-    <p>Everything on this page loads straight from <span class="mono">dist/@matiq/core</span> — the same Custom Elements used by the React and Vue wrappers, with identical behavior. Keyboard support, ARIA and animation are each implemented exactly once, right here.</p>
+    <h1>Framework-agnostic UI components for Web, React &amp; Vue</h1>
+    <p>Everything on this page loads straight from <span class="mono">@matiq/core</span> — the same Custom Elements the React and Vue packages wrap, with identical behavior. Keyboard support, ARIA, state and animation are each implemented exactly once, right here.</p>
     <div class="badges">
       <span class="badge">Strict TypeScript</span>
       <span class="badge">WCAG / ARIA APG</span>
@@ -142,6 +164,55 @@
   </div>
 
   <main class="wrap">
+
+    <section class="demo" id="architecture">
+      <div class="demo-head">
+        <div>
+          <span class="eyebrow2">00 / ARCHITECTURE</span>
+          <h2>Web Components &rarr; React / Vue</h2>
+          <p>Every component is built once as a Custom Element. React and Vue are integration layers over that same element &mdash; not second implementations.</p>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="arch">
+          <div class="arch-box core">
+            <span class="kicker">Framework-independent core</span>
+            <span class="name">@matiq/core &mdash; Web Components</span>
+            <ul>
+              <li>Interaction &amp; keyboard logic</li>
+              <li>ARIA semantics &amp; focus management</li>
+              <li>Component state machines</li>
+              <li>Shared animation system</li>
+              <li>i18n strings, date math, design tokens</li>
+            </ul>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">&darr;</div>
+          <div class="arch-row">
+            <div class="arch-box">
+              <span class="name">@matiq/react</span>
+              <span class="role">props &rarr; attributes<br />events &rarr; onChange</span>
+            </div>
+            <div class="arch-box">
+              <span class="name">@matiq/vue</span>
+              <span class="role">props &rarr; attributes<br />events &rarr; emit</span>
+            </div>
+            <div class="arch-box">
+              <span class="name">HTML / other frameworks</span>
+              <span class="role">used directly<br />no layer needed</span>
+            </div>
+          </div>
+        </div>
+        <p class="arch-caption">
+          Interaction logic, accessibility, state and animation all live in the framework-independent core.
+          The wrappers only translate props and events &mdash; so a fix to the focus trap is simultaneously a fix
+          for React users, Vue users, and everyone using the element directly. There is no second implementation
+          for the two to drift apart from.
+        </p>
+        <div class="notes">
+          <div class="note"><b>This page is proof:</b> it loads <span class="mono">@matiq/core</span> directly, with no framework at all. Every component below is the exact same element the React and Vue packages wrap.</div>
+        </div>
+      </div>
+    </section>
 
     <section class="demo" id="date-picker">
       <div class="demo-head">
@@ -329,8 +400,14 @@ el.data = [{ label: 'Chrome', value: 64 }, ...];</pre>
       <span class="chip">@matiq/core — strict TS, Custom Elements</span>
       <span class="chip">@matiq/react</span>
       <span class="chip">@matiq/vue</span>
-      <span class="chip">npm run build && npx serve . → /apps/demo/</span>
+      <span class="chip">npm run build && npm run dev:demo → /apps/demo/</span>
     </div>
+    <p style="margin-top:18px">
+      Matiq is open source under the MIT license.
+      See the <a href="../../README.md">README</a>, the
+      <a href="../../docs/architecture.md">architecture guide</a> and the
+      <a href="../../docs/accessibility.md">accessibility guide</a>.
+    </p>
   </footer>
 
   <script type="module" src="./demo.js"></script>

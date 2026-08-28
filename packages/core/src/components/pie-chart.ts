@@ -6,7 +6,7 @@ import type { ChartDatum } from '../types.js';
 const STYLE = `
   :host {
     --mn-ink: var(--matiq-ink, #16202B); --mn-ink-muted: var(--matiq-ink-muted, #57626E);
-    --mn-line: var(--matiq-line, #D6DBDA);
+    --mn-line: var(--matiq-line, #D6DBDA); --mn-bg: var(--matiq-bg, #FFFFFF);
     display: block; font-family: var(--matiq-font, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
   }
   .title { font-size: 14px; font-weight: 700; color: var(--mn-ink); margin-bottom: 10px; }

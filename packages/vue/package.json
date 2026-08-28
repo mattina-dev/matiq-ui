@@ -26,6 +26,6 @@
     "@matiq/core": "0.2.0"
   },
   "keywords": ["vue", "vue3", "web-components", "custom-elements", "date-picker", "video-player", "chart", "wrapper"],
-  "author": "Mattina",
+  "author": "Matina Safaei",
   "license": "MIT"
 }

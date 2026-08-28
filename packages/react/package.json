@@ -29,6 +29,6 @@
     "@types/react": "^18.3.12"
   },
   "keywords": ["react", "web-components", "custom-elements", "date-picker", "video-player", "chart", "wrapper"],
-  "author": "Mattina",
+  "author": "Matina Safaei",
   "license": "MIT"
 }
