@@ -26,6 +26,20 @@ export interface FocusTrap {
 /** Traps Tab/Shift+Tab focus cycling within `root` (typically a shadow root
  * or a container element). Call the returned `release()` when the overlay
  * closes. */
+/** Resolves the focused element for any trap root.
+ *
+ * Only `Document` and `ShadowRoot` expose `activeElement`; on a plain element
+ * it is `undefined`. Traps are usually rooted at an overlay element, so
+ * reading it directly silently disabled the trap — the "is focus on the first
+ * or last item?" test never matched and Tab escaped the overlay. Fall back to
+ * the root's own document or shadow root, which is where focus is tracked. */
+function activeElementFor(root: ParentNode): HTMLElement | null {
+  const direct = (root as unknown as DocumentOrShadowRoot).activeElement;
+  if (direct !== undefined) return direct as HTMLElement | null;
+  const owner = (root as unknown as Node).getRootNode() as Document | ShadowRoot;
+  return (owner.activeElement ?? null) as HTMLElement | null;
+}
+
 export function trapFocus(root: ParentNode & EventTarget): FocusTrap {
   const onKeydown = (e: KeyboardEvent) => {
     if (e.key !== 'Tab') return;
@@ -33,7 +47,7 @@ export function trapFocus(root: ParentNode & EventTarget): FocusTrap {
     if (items.length === 0) return;
     const first = items[0]!;
     const last = items[items.length - 1]!;
-    const active = (root as unknown as DocumentOrShadowRoot).activeElement as HTMLElement | null;
+    const active = activeElementFor(root);
 
     if (e.shiftKey && active === first) {
       e.preventDefault();
