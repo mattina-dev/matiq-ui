@@ -11,7 +11,15 @@
     "declaration": false,
     "declarationMap": false,
     "paths": {
-      "@test/*": ["./test/*"]
+      "@test/*": ["./test/*"],
+      // Resolve the workspace packages to their sources here. The package
+      // build projects still typecheck against the published dist types, so
+      // that contract is validated; this program mixes core's own tests with
+      // tests that import @matiq/core, and without this the same class would
+      // have two nominal identities (src and dist) that do not unify.
+      "@matiq/core": ["./packages/core/src/index.ts"],
+      "@matiq/react": ["./packages/react/src/index.ts"],
+      "@matiq/vue": ["./packages/vue/src/index.ts"]
     }
   },
   "include": [
